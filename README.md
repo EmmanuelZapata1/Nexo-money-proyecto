@@ -1,61 +1,41 @@
-# Nexo Money
+# 💎 Nexo Money: Control Financiero Inteligente
 
-App fullstack para control de finanzas personales con Flask, API JSON, frontend responsive y modelo compatible con MySQL.
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=three.js&logoColor=white)
 
-## Ejecutar rapido
+**Nexo Money** es una plataforma *Fullstack* diseñada para transformar la manera en que gestionas tu dinero. Combina una interfaz elegante y moderna con potentes herramientas de análisis para ofrecerte claridad financiera total.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env
-python server.py
-```
+---
 
-Abre `http://127.0.0.1:5000`.
+## ✨ Características Principales
 
-## Usar MySQL
+* 🚀 **Dashboard 3D:** Visualización interactiva de tu patrimonio usando Three.js.
+* 📊 **Gestión Integral:** Controla ingresos, gastos, activos y suscripciones en un solo lugar.
+* 🤖 **Nexo AI:** Asistente financiero integrado para resolver dudas sobre tus ahorros y deudas.
+* 📈 **Análisis de Hábitos:** Gráficos dinámicos de flujo de caja y distribución por categorías.
+* 📱 **Responsive Design:** Experiencia fluida tanto en escritorio como en dispositivos móviles.
 
-1. Crea la base de datos ejecutando `database_schema.sql` en MySQL Workbench o consola.
-2. Edita `.env`:
+---
 
-```env
-DATABASE_URL=mysql+pymysql://root:root@localhost:3306/nexo_money
-```
+## 🛠️ Stack Tecnológico
 
-3. Ejecuta:
+| Capa | Tecnologías |
+| :--- | :--- |
+| **Backend** | Python + Flask |
+| **Frontend** | HTML5, CSS3 Moderno, JS (ES6+), Three.js |
+| **Base de Datos** | MySQL (con soporte para SQLite en desarrollo) |
+| **Autenticación** | Gestión de sesiones y protección de rutas |
 
-```powershell
-python server.py
-```
+---
 
-Si dejas `DATABASE_URL=sqlite:///nexo_money_dev.db`, la app usa SQLite local para desarrollo.
+## 🚀 Guía de Inicio Rápido
 
-## Ver clientes guardados
+¡Pon a correr tu centro financiero en menos de 2 minutos!
 
-Con la app abierta, inicia sesion y entra a:
-
-```txt
-http://127.0.0.1:5000/admin/clientes
-```
-
-Tambien puedes verlos desde MySQL Workbench con estas consultas:
-
-```sql
-USE nexo_money;
-
-SELECT id, name, email, profile_completed, created_at
-FROM users
-ORDER BY created_at DESC;
-
-SELECT u.name, u.email, p.currency, p.monthly_income, p.fixed_expenses,
-       p.cash_balance, p.monthly_goal, p.risk_profile, p.main_goal
-FROM users u
-LEFT JOIN profiles p ON p.user_id = u.id
-ORDER BY u.created_at DESC;
-
-SELECT u.email, t.title, t.category, t.amount, t.kind, t.transaction_date
-FROM transactions t
-JOIN users u ON u.id = t.user_id
-ORDER BY t.transaction_date DESC;
-```
+1. **Clonar y preparar el entorno:**
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
