@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexo Money | Control financiero personal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="auth-view" id="authView">
+      <div class="auth-art" aria-hidden="true">
+        <div class="brand-lockup">
+          <span class="brand-mark">N</span>
+          <div>
+            <strong>Nexo Money</strong>
+            <span>finanzas personales</span>
+          </div>
+        </div>
+        <div class="orbit-card orbit-card-main">
+          <span>Balance estimado</span>
+          <strong>$18,420.00</strong>
+          <small>+12.4% vs mes anterior</small>
+        </div>
+        <div class="mini-ledger">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="coin coin-one">$</div>
+        <div class="coin coin-two">%</div>
+        <div class="coin coin-three">+</div>
+      </div>
+
+      <div class="auth-panel">
+        <div class="auth-tabs" role="tablist" aria-label="Acceso">
+          <button class="tab-button active" id="loginTab" type="button">Login</button>
+          <button class="tab-button" id="registerTab" type="button">Register</button>
+        </div>
+
+        <form class="auth-form active" id="loginForm">
+          <h1>Entra a tu centro financiero</h1>
+          <p>Visualiza tu dinero, activos y pagos recurrentes en un solo lugar.</p>
+          <label>
+            Correo
+            <input type="email" id="loginEmail" autocomplete="email" placeholder="tu@email.com" required>
+          </label>
+          <label>
+            Contraseña
+            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••" required>
+          </label>
+          <button class="primary-button" type="submit">Entrar</button>
+          <button class="ghost-button" id="demoAccess" type="button">Probar con cuenta demo</button>
+          <span class="form-message" id="loginMessage"></span>
+        </form>
+
+        <form class="auth-form" id="registerForm">
+          <h1>Crea tu espacio financiero</h1>
+          <p>Configura tu perfil y empieza a ordenar tus decisiones de dinero.</p>
+          <label>
+            Nombre
+            <input type="text" id="registerName" autocomplete="name" placeholder="Tu nombre" required>
+          </label>
+          <label>
+            Correo
+            <input type="email" id="registerEmail" autocomplete="email" placeholder="tu@email.com" required>
+          </label>
+          <label>
+            Contraseña
+            <input type="password" id="registerPassword" autocomplete="new-password" placeholder="Mínimo 6 caracteres" minlength="6" required>
+          </label>
+          <button class="primary-button" type="submit">Crear cuenta</button>
+          <span class="form-message" id="registerMessage"></span>
+        </form>
+      </div>
+    </section>
+
+    <section class="dashboard-view hidden" id="dashboardView">
+      <aside class="sidebar">
+        <div class="brand-lockup sidebar-brand">
+          <span class="brand-mark">N</span>
+          <div>
+            <strong>Nexo Money</strong>
+            <span id="userEmail">demo@nexo.app</span>
+          </div>
+        </div>
+        <nav class="side-nav" aria-label="Navegación principal">
+          <a class="active" href="#overview" data-section="overview"><span>⌂</span>Panel</a>
+          <a href="#stats" data-section="stats"><span>▥</span>Estadísticas</a>
+          <a href="#subscriptions" data-section="subscriptions"><span>⟳</span>Suscripciones</a>
+          <a href="#assets" data-section="assets"><span>◇</span>Activos</a>
+          <a href="#advisor" data-section="advisor"><span>?</span>Asistente</a>
+        </nav>
+        <button class="logout-button" id="logoutButton" type="button">Cerrar sesión</button>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div>
+            <span class="eyebrow">Mayo 2026</span>
+            <h2 id="welcomeTitle">Hola, vamos a ordenar tu dinero</h2>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="toggleTheme" type="button" aria-label="Cambiar tema" title="Cambiar tema">◐</button>
+            <button class="icon-button mobile-menu" id="mobileMenu" type="button" aria-label="Menú" title="Menú">☰</button>
+          </div>
+        </header>
+
+        <section class="content-section active" id="overview">
+          <div class="hero-dashboard">
+            <div>
+              <span class="eyebrow">Balance total</span>
+              <h1 id="totalBalance">$0</h1>
+              <p id="monthlySummary">Cargando resumen mensual...</p>
+            </div>
+            <div class="balance-ring" aria-label="Distribución de balance">
+              <div>
+                <strong id="savingsRate">0%</strong>
+                <span>Ahorro</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card income">
+              <span>Ingresos</span>
+              <strong id="incomeMetric">$0</strong>
+              <small>+8.2% este mes</small>
+            </article>
+            <article class="metric-card spending">
+              <span>Gastos</span>
+              <strong id="spendingMetric">$0</strong>
+              <small>-3.1% controlado</small>
+            </article>
+            <article class="metric-card subscriptions">
+              <span>Suscripciones</span>
+              <strong id="subscriptionMetric">$0</strong>
+              <small id="subscriptionCount">0 activas</small>
+            </article>
+            <article class="metric-card assets">
+              <span>Activos</span>
+              <strong id="assetMetric">$0</strong>
+              <small>Diversificación saludable</small>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel wide">
+              <div class="panel-header">
+                <div>
+                  <span class="eyebrow">Flujo</span>
+                  <h3>Ingresos vs gastos</h3>
+                </div>
+                <select id="chartMode" aria-label="Modo de gráfico">
+                  <option value="six">6 meses</option>
+                  <option value="three">3 meses</option>
+                </select>
+              </div>
+              <div class="bar-chart" id="cashflowChart"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="eyebrow">Categorías</span>
+                  <h3>Distribución</h3>
+                </div>
+              </div>
+              <div class="donut-wrap">
+                <div class="donut" id="categoryDonut"></div>
+                <ul class="legend-list" id="categoryLegend"></ul>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="eyebrow">Movimiento</span>
+                  <h3>Últimas transacciones</h3>
+                </div>
+              </div>
+              <div class="transaction-list" id="transactionList"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="content-section" id="stats">
+          <div class="section-title">
+            <span class="eyebrow">Lectura inteligente</span>
+            <h2>Estadísticas de hábitos</h2>
+          </div>
+          <div class="insight-grid">
+            <article class="insight-panel">
+              <span class="insight-icon">↗</span>
+              <h3>Meta de ahorro</h3>
+              <div class="progress-track"><span style="width: 72%"></span></div>
+              <p>Vas en 72% de tu meta trimestral. Mantén gastos variables por debajo de $920.</p>
+            </article>
+            <article class="insight-panel">
+              <span class="insight-icon">◌</span>
+              <h3>Riesgo de efectivo</h3>
+              <div class="progress-track warning"><span style="width: 38%"></span></div>
+              <p>Tienes 38% de tu dinero líquido. Buen margen para emergencias sin frenar inversión.</p>
+            </article>
+            <article class="insight-panel">
+              <span class="insight-icon">⌁</span>
+              <h3>Gasto emocional</h3>
+              <div class="progress-track danger"><span style="width: 54%"></span></div>
+              <p>Restaurantes y compras subieron 14%. Puedes revisar los fines de semana.</p>
+            </article>
+          </div>
+          <article class="panel full">
+            <div class="panel-header">
+              <div>
+                <span class="eyebrow">Plan mensual</span>
+                <h3>Presupuesto por categoría</h3>
+              </div>
+            </div>
+            <div class="budget-list" id="budgetList"></div>
+          </article>
+        </section>
+
+        <section class="content-section" id="subscriptions">
+          <div class="section-title">
+            <span class="eyebrow">Pagos recurrentes</span>
+            <h2>Suscripciones y recordatorios</h2>
+          </div>
+          <div class="subscription-board" id="subscriptionBoard"></div>
+        </section>
+
+        <section class="content-section" id="assets">
+          <div class="section-title">
+            <span class="eyebrow">Patrimonio</span>
+            <h2>Activos e inversiones</h2>
+          </div>
+          <div class="asset-layout">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="eyebrow">Portafolio</span>
+                  <h3>Asignación actual</h3>
+                </div>
+              </div>
+              <div class="asset-radar" id="assetRadar">
+                <span style="--x: 47%; --y: 16%">ETF</span>
+                <span style="--x: 75%; --y: 36%">Cripto</span>
+                <span style="--x: 64%; --y: 72%">Cash</span>
+                <span style="--x: 25%; --y: 66%">Acciones</span>
+                <span style="--x: 22%; --y: 31%">Bienes</span>
+              </div>
+            </article>
+            <article class="panel wide">
+              <div class="panel-header">
+                <div>
+                  <span class="eyebrow">Detalle</span>
+                  <h3>Activos principales</h3>
+                </div>
+              </div>
+              <div class="asset-table" id="assetTable"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="content-section" id="advisor">
+          <div class="section-title">
+            <span class="eyebrow">Asistente</span>
+            <h2>Chat financiero</h2>
+          </div>
+          <article class="chat-panel large-chat">
+            <div class="chat-stream" id="mainChatStream"></div>
+            <form class="chat-form" id="mainChatForm">
+              <input type="text" id="mainChatInput" placeholder="Pregunta sobre ahorro, deuda, inversión o presupuesto..." autocomplete="off">
+              <button type="submit">Enviar</button>
+            </form>
+          </article>
+        </section>
+      </div>
+
+      <button class="floating-chat-button" id="floatingChatButton" type="button" aria-label="Abrir asistente">?</button>
+      <aside class="floating-chat hidden" id="floatingChat">
+        <div class="floating-chat-header">
+          <div>
+            <strong>Nexo AI</strong>
+            <span>asesor financiero</span>
+          </div>
+          <button id="closeFloatingChat" type="button" aria-label="Cerrar">×</button>
+        </div>
+        <div class="chat-stream compact" id="floatingChatStream"></div>
+        <form class="chat-form" id="floatingChatForm">
+          <input type="text" id="floatingChatInput" placeholder="Escribe tu duda..." autocomplete="off">
+          <button type="submit">↵</button>
+        </form>
+      </aside>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
