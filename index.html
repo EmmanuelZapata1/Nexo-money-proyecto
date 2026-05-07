@@ -10,8 +10,125 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="preloader" id="preloader" aria-label="Cargando Nexo Money">
+    <div class="preloader-logo">
+      <span class="brand-mark">N</span>
+      <strong>Nexo Money</strong>
+      <small>preparando tu control financiero</small>
+    </div>
+  </div>
+
   <main class="app-shell">
-    <section class="auth-view" id="authView">
+    <section class="landing-view" id="landingView">
+      <nav class="landing-nav">
+        <div class="brand-lockup">
+          <span class="brand-mark">N</span>
+          <div>
+            <strong>Nexo Money</strong>
+            <span>finanzas con claridad</span>
+          </div>
+        </div>
+        <div class="landing-links">
+          <a href="#features">Funciones</a>
+          <a href="#preview">Dashboard</a>
+          <a href="#trust">Beneficios</a>
+          <button class="ghost-button open-login" type="button">Entrar</button>
+        </div>
+      </nav>
+
+      <section class="landing-hero">
+        <div class="hero-copy">
+          <span class="landing-pill">Control total de tu dinero</span>
+          <h1>Tu vida financiera, clara, visual y lista para crecer.</h1>
+          <p>Nexo Money organiza ingresos, gastos, suscripciones, activos y metas en una experiencia elegante con asistente financiero integrado.</p>
+          <div class="hero-actions">
+            <button class="primary-button open-register" type="button">Crear mi cuenta</button>
+            <button class="glass-button open-login" type="button">Ya tengo cuenta</button>
+          </div>
+          <div class="hero-proof">
+            <span><strong>360°</strong> vision financiera</span>
+            <span><strong>AI</strong> asesor personal</span>
+            <span><strong>3D</strong> datos vivos</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Vista 3D de Nexo Money">
+          <canvas id="landingScene"></canvas>
+          <div class="glass-stat stat-one">
+            <span>Ahorro mensual</span>
+            <strong>+24%</strong>
+          </div>
+          <div class="glass-stat stat-two">
+            <span>Suscripciones</span>
+            <strong>8 activas</strong>
+          </div>
+          <div class="glass-stat stat-three">
+            <span>Activos</span>
+            <strong>$20.6K</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="landing-strip" id="features">
+        <article>
+          <span>01</span>
+          <h3>Perfil personalizado</h3>
+          <p>El cliente completa sus ingresos, gastos, saldo, metas y perfil de riesgo antes de entrar al panel.</p>
+        </article>
+        <article>
+          <span>02</span>
+          <h3>Panel inteligente</h3>
+          <p>Visualiza flujo de caja, categorias, presupuestos y movimientos sin perderte en hojas sueltas.</p>
+        </article>
+        <article>
+          <span>03</span>
+          <h3>Asistente financiero</h3>
+          <p>Un chat ayuda a revisar ahorro, deudas, gastos, activos y pagos recurrentes con tus datos reales.</p>
+        </article>
+      </section>
+
+      <section class="landing-preview" id="preview">
+        <div class="preview-copy">
+          <span class="eyebrow">Dashboard premium</span>
+          <h2>Una cabina de mando para cada decision de dinero.</h2>
+          <p>El diseno combina metricas utiles, formularios rapidos, visualizaciones 3D y recomendaciones para que el cliente sienta control desde el primer minuto.</p>
+          <button class="primary-button open-register" type="button">Empezar ahora</button>
+        </div>
+        <div class="preview-board">
+          <div class="preview-topline"></div>
+          <div class="preview-balance">
+            <span>Balance total</span>
+            <strong>$20,640</strong>
+          </div>
+          <div class="preview-bars">
+            <span style="height: 44%"></span>
+            <span style="height: 68%"></span>
+            <span style="height: 52%"></span>
+            <span style="height: 82%"></span>
+            <span style="height: 61%"></span>
+          </div>
+          <div class="preview-card-mini"></div>
+          <div class="preview-card-mini alt"></div>
+        </div>
+      </section>
+
+      <section class="landing-benefits" id="trust">
+        <div>
+          <span class="eyebrow">Para clientes reales</span>
+          <h2>Menos confusion. Mas decisiones buenas.</h2>
+        </div>
+        <div class="benefit-grid">
+          <span>Login y registro</span>
+          <span>Base de datos MySQL</span>
+          <span>Perfil obligatorio</span>
+          <span>Movimientos editables</span>
+          <span>Activos y suscripciones</span>
+          <span>Chat financiero</span>
+        </div>
+      </section>
+    </section>
+
+    <section class="auth-view hidden" id="authView">
       <div class="auth-art" aria-hidden="true">
         <div class="brand-lockup">
           <span class="brand-mark">N</span>
@@ -22,8 +139,8 @@
         </div>
         <div class="orbit-card orbit-card-main">
           <span>Balance estimado</span>
-          <strong>$18,420.00</strong>
-          <small>+12.4% vs mes anterior</small>
+          <strong>$18,420</strong>
+          <small>visualiza, decide y mejora</small>
         </div>
         <div class="mini-ledger">
           <span></span>
@@ -44,14 +161,14 @@
 
         <form class="auth-form active" id="loginForm">
           <h1>Entra a tu centro financiero</h1>
-          <p>Visualiza tu dinero, activos y pagos recurrentes en un solo lugar.</p>
+          <p>Administra ingresos, gastos, activos, suscripciones y metas desde un solo lugar.</p>
           <label>
             Correo
             <input type="email" id="loginEmail" autocomplete="email" placeholder="tu@email.com" required>
           </label>
           <label>
             Contraseña
-            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••" required>
+            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Mínimo 6 caracteres" required>
           </label>
           <button class="primary-button" type="submit">Entrar</button>
           <button class="ghost-button" id="demoAccess" type="button">Probar con cuenta demo</button>
@@ -60,7 +177,7 @@
 
         <form class="auth-form" id="registerForm">
           <h1>Crea tu espacio financiero</h1>
-          <p>Configura tu perfil y empieza a ordenar tus decisiones de dinero.</p>
+          <p>Después de registrarte completarás tu perfil para personalizar el panel.</p>
           <label>
             Nombre
             <input type="text" id="registerName" autocomplete="name" placeholder="Tu nombre" required>
@@ -90,6 +207,7 @@
         </div>
         <nav class="side-nav" aria-label="Navegación principal">
           <a class="active" href="#overview" data-section="overview"><span>⌂</span>Panel</a>
+          <a href="#profile" data-section="profile"><span>◎</span>Perfil</a>
           <a href="#stats" data-section="stats"><span>▥</span>Estadísticas</a>
           <a href="#subscriptions" data-section="subscriptions"><span>⟳</span>Suscripciones</a>
           <a href="#assets" data-section="assets"><span>◇</span>Activos</a>
@@ -101,7 +219,7 @@
       <div class="workspace">
         <header class="topbar">
           <div>
-            <span class="eyebrow">Mayo 2026</span>
+            <span class="eyebrow" id="monthLabel">Panel personal</span>
             <h2 id="welcomeTitle">Hola, vamos a ordenar tu dinero</h2>
           </div>
           <div class="topbar-actions">
@@ -110,6 +228,11 @@
           </div>
         </header>
 
+        <div class="setup-banner hidden" id="setupBanner">
+          <strong>Completa tu perfil para activar el dashboard.</strong>
+          <span>Necesitamos tus ingresos, gastos fijos, saldo disponible y meta mensual.</span>
+        </div>
+
         <section class="content-section active" id="overview">
           <div class="hero-dashboard">
             <div>
@@ -117,6 +240,7 @@
               <h1 id="totalBalance">$0</h1>
               <p id="monthlySummary">Cargando resumen mensual...</p>
             </div>
+            <canvas id="wealthScene" aria-label="Escena 3D financiera"></canvas>
             <div class="balance-ring" aria-label="Distribución de balance">
               <div>
                 <strong id="savingsRate">0%</strong>
@@ -129,12 +253,12 @@
             <article class="metric-card income">
               <span>Ingresos</span>
               <strong id="incomeMetric">$0</strong>
-              <small>+8.2% este mes</small>
+              <small>base mensual + extras</small>
             </article>
             <article class="metric-card spending">
               <span>Gastos</span>
               <strong id="spendingMetric">$0</strong>
-              <small>-3.1% controlado</small>
+              <small>fijos, variables y pagos</small>
             </article>
             <article class="metric-card subscriptions">
               <span>Suscripciones</span>
@@ -144,7 +268,7 @@
             <article class="metric-card assets">
               <span>Activos</span>
               <strong id="assetMetric">$0</strong>
-              <small>Diversificación saludable</small>
+              <small>patrimonio registrado</small>
             </article>
           </div>
 
@@ -161,6 +285,30 @@
                 </select>
               </div>
               <div class="bar-chart" id="cashflowChart"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="eyebrow">Nuevo movimiento</span>
+                  <h3>Registrar dinero</h3>
+                </div>
+              </div>
+              <form class="stack-form" id="transactionForm">
+                <input type="text" name="title" placeholder="Ej: mercado, salario, transporte" required>
+                <div class="form-row">
+                  <input type="number" name="amount" min="0" step="0.01" placeholder="Valor" required>
+                  <select name="kind" aria-label="Tipo">
+                    <option value="expense">Gasto</option>
+                    <option value="income">Ingreso</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <input type="text" name="category" placeholder="Categoría" required>
+                  <input type="date" name="date">
+                </div>
+                <button class="primary-button" type="submit">Guardar movimiento</button>
+              </form>
             </article>
 
             <article class="panel">
@@ -188,6 +336,60 @@
           </div>
         </section>
 
+        <section class="content-section" id="profile">
+          <div class="section-title">
+            <span class="eyebrow">Onboarding</span>
+            <h2>Perfil financiero del cliente</h2>
+          </div>
+          <article class="panel full">
+            <form class="profile-form" id="profileForm">
+              <label>
+                Ocupación
+                <input type="text" name="occupation" placeholder="Ej: empleado, freelancer, estudiante">
+              </label>
+              <label>
+                Moneda
+                <select name="currency">
+                  <option value="USD">USD</option>
+                  <option value="COP">COP</option>
+                  <option value="EUR">EUR</option>
+                  <option value="MXN">MXN</option>
+                </select>
+              </label>
+              <label>
+                Ingreso mensual
+                <input type="number" name="monthly_income" min="0" step="0.01" required>
+              </label>
+              <label>
+                Gastos fijos mensuales
+                <input type="number" name="fixed_expenses" min="0" step="0.01" required>
+              </label>
+              <label>
+                Saldo disponible actual
+                <input type="number" name="cash_balance" min="0" step="0.01" required>
+              </label>
+              <label>
+                Meta de ahorro mensual
+                <input type="number" name="monthly_goal" min="0" step="0.01" required>
+              </label>
+              <label>
+                Perfil de riesgo
+                <select name="risk_profile">
+                  <option value="conservador">Conservador</option>
+                  <option value="moderado">Moderado</option>
+                  <option value="agresivo">Agresivo</option>
+                </select>
+              </label>
+              <label class="wide-field">
+                Objetivo principal
+                <input type="text" name="main_goal" placeholder="Ej: salir de deudas, ahorrar, invertir, comprar casa">
+              </label>
+              <button class="primary-button wide-field" type="submit">Guardar perfil y activar panel</button>
+              <span class="form-message wide-field" id="profileMessage"></span>
+            </form>
+          </article>
+        </section>
+
         <section class="content-section" id="stats">
           <div class="section-title">
             <span class="eyebrow">Lectura inteligente</span>
@@ -197,20 +399,20 @@
             <article class="insight-panel">
               <span class="insight-icon">↗</span>
               <h3>Meta de ahorro</h3>
-              <div class="progress-track"><span style="width: 72%"></span></div>
-              <p>Vas en 72% de tu meta trimestral. Mantén gastos variables por debajo de $920.</p>
+              <div class="progress-track"><span id="goalProgress" style="width: 0%"></span></div>
+              <p id="goalInsight">Completa tu perfil para calcular avance.</p>
             </article>
             <article class="insight-panel">
               <span class="insight-icon">◌</span>
-              <h3>Riesgo de efectivo</h3>
-              <div class="progress-track warning"><span style="width: 38%"></span></div>
-              <p>Tienes 38% de tu dinero líquido. Buen margen para emergencias sin frenar inversión.</p>
+              <h3>Liquidez</h3>
+              <div class="progress-track warning"><span id="cashProgress" style="width: 0%"></span></div>
+              <p id="cashInsight">Mide qué tanto efectivo tienes frente a tus gastos.</p>
             </article>
             <article class="insight-panel">
               <span class="insight-icon">⌁</span>
-              <h3>Gasto emocional</h3>
-              <div class="progress-track danger"><span style="width: 54%"></span></div>
-              <p>Restaurantes y compras subieron 14%. Puedes revisar los fines de semana.</p>
+              <h3>Presión de gastos</h3>
+              <div class="progress-track danger"><span id="spendingProgress" style="width: 0%"></span></div>
+              <p id="spendingInsight">Identifica si tus gastos están ocupando demasiado flujo.</p>
             </article>
           </div>
           <article class="panel full">
@@ -220,6 +422,12 @@
                 <h3>Presupuesto por categoría</h3>
               </div>
             </div>
+            <form class="inline-form" id="budgetForm">
+              <input type="text" name="category" placeholder="Categoría" required>
+              <input type="number" name="planned" min="0" step="0.01" placeholder="Presupuesto" required>
+              <input type="number" name="spent" min="0" step="0.01" placeholder="Gastado" required>
+              <button type="submit">Agregar</button>
+            </form>
             <div class="budget-list" id="budgetList"></div>
           </article>
         </section>
@@ -229,6 +437,19 @@
             <span class="eyebrow">Pagos recurrentes</span>
             <h2>Suscripciones y recordatorios</h2>
           </div>
+          <article class="panel full">
+            <form class="inline-form" id="subscriptionForm">
+              <input type="text" name="name" placeholder="Servicio" required>
+              <input type="number" name="amount" min="0" step="0.01" placeholder="Valor mensual" required>
+              <input type="number" name="billing_day" min="1" max="31" placeholder="Día de pago" required>
+              <select name="status" aria-label="Estado">
+                <option value="Activo">Activo</option>
+                <option value="Revisar">Revisar</option>
+                <option value="Pausable">Pausable</option>
+              </select>
+              <button type="submit">Agregar</button>
+            </form>
+          </article>
           <div class="subscription-board" id="subscriptionBoard"></div>
         </section>
 
@@ -245,13 +466,7 @@
                   <h3>Asignación actual</h3>
                 </div>
               </div>
-              <div class="asset-radar" id="assetRadar">
-                <span style="--x: 47%; --y: 16%">ETF</span>
-                <span style="--x: 75%; --y: 36%">Cripto</span>
-                <span style="--x: 64%; --y: 72%">Cash</span>
-                <span style="--x: 25%; --y: 66%">Acciones</span>
-                <span style="--x: 22%; --y: 31%">Bienes</span>
-              </div>
+              <div class="asset-radar" id="assetRadar"></div>
             </article>
             <article class="panel wide">
               <div class="panel-header">
@@ -260,6 +475,13 @@
                   <h3>Activos principales</h3>
                 </div>
               </div>
+              <form class="inline-form" id="assetForm">
+                <input type="text" name="name" placeholder="Activo" required>
+                <input type="text" name="asset_type" placeholder="Tipo" required>
+                <input type="number" name="value" min="0" step="0.01" placeholder="Valor" required>
+                <input type="number" name="change_percent" step="0.01" placeholder="% cambio">
+                <button type="submit">Agregar</button>
+              </form>
               <div class="asset-table" id="assetTable"></div>
             </article>
           </div>
@@ -298,6 +520,7 @@
     </section>
   </main>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

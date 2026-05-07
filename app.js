@@ -1,106 +1,56 @@
-const money = new Intl.NumberFormat("es-CO", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0
-});
-
-const demoData = {
-  name: "Valeria",
-  email: "demo@nexo.app",
-  password: "demo123",
-  income: 6420,
-  spending: 3910,
-  cash: 5280,
-  cashflow: [
-    { month: "Dic", income: 5200, expense: 4100 },
-    { month: "Ene", income: 5800, expense: 4360 },
-    { month: "Feb", income: 6100, expense: 3980 },
-    { month: "Mar", income: 5900, expense: 4020 },
-    { month: "Abr", income: 6300, expense: 3880 },
-    { month: "May", income: 6420, expense: 3910 }
-  ],
-  categories: [
-    { name: "Hogar", value: 30, color: "#1f8a5b" },
-    { name: "Comida", value: 22, color: "#ec715d" },
-    { name: "Transporte", value: 21, color: "#d6a441" },
-    { name: "Ocio", value: 15, color: "#7562d6" },
-    { name: "Salud", value: 12, color: "#1f8a83" }
-  ],
-  transactions: [
-    { name: "Salario", category: "Ingreso mensual", amount: 4200 },
-    { name: "Mercado", category: "Comida", amount: -184 },
-    { name: "ETF global", category: "Inversión", amount: -650 },
-    { name: "Freelance", category: "Ingreso extra", amount: 920 },
-    { name: "Gimnasio", category: "Salud", amount: -35 }
-  ],
-  budgets: [
-    { name: "Hogar", spent: 980, limit: 1200 },
-    { name: "Comida", spent: 760, limit: 850 },
-    { name: "Transporte", spent: 310, limit: 420 },
-    { name: "Ocio", spent: 540, limit: 500 },
-    { name: "Inversión", spent: 1120, limit: 1400 }
-  ],
-  subscriptions: [
-    { name: "Netflix", icon: "N", amount: 17, due: "12 May", status: "Activo" },
-    { name: "Spotify", icon: "S", amount: 11, due: "16 May", status: "Activo" },
-    { name: "Notion AI", icon: "A", amount: 10, due: "21 May", status: "Revisar" },
-    { name: "iCloud", icon: "I", amount: 3, due: "28 May", status: "Activo" },
-    { name: "Canva Pro", icon: "C", amount: 13, due: "02 Jun", status: "Pausable" },
-    { name: "Coursera", icon: "E", amount: 39, due: "08 Jun", status: "Revisar" }
-  ],
-  assets: [
-    { name: "ETF S&P 500", type: "Renta variable", value: 8240, change: 8.6 },
-    { name: "Fondo emergencia", type: "Efectivo", value: 5280, change: 0.8 },
-    { name: "Bitcoin", type: "Cripto", value: 1840, change: -3.2 },
-    { name: "Acciones tech", type: "Acciones", value: 3060, change: 5.1 }
-  ]
-};
-
 const state = {
-  user: null,
-  chartMode: "six"
+  data: null,
+  chartMode: "six",
+  activeSection: "overview",
+  sceneStarted: false,
+  landingSceneStarted: false,
+  scene: null
 };
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
+
+const monthFormatter = new Intl.DateTimeFormat("es-CO", { month: "long", year: "numeric" });
+$("#monthLabel").textContent = monthFormatter.format(new Date());
 
 const savedTheme = localStorage.getItem("nexo-theme");
 if (savedTheme === "dark") {
   document.body.classList.add("dark");
 }
 
-function getUsers() {
-  const users = localStorage.getItem("nexo-users");
-  return users ? JSON.parse(users) : [demoData];
+window.addEventListener("load", () => {
+  window.setTimeout(() => {
+    $("#preloader")?.classList.add("done");
+  }, 760);
+});
+
+function currency() {
+  return state.data?.user?.profile?.currency || "USD";
 }
 
-function saveUsers(users) {
-  localStorage.setItem("nexo-users", JSON.stringify(users));
+function money(value) {
+  return new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: currency(),
+    maximumFractionDigits: currency() === "COP" ? 0 : 2
+  }).format(Number(value || 0));
 }
 
-function setSession(user) {
-  state.user = { ...demoData, ...user };
-  localStorage.setItem("nexo-session", JSON.stringify({ email: state.user.email }));
-  showDashboard();
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(payload.error || "No se pudo completar la solicitud");
+  }
+  return payload;
 }
 
-function formatMoney(value) {
-  return money.format(value);
-}
-
-function sum(list, key) {
-  return list.reduce((total, item) => total + item[key], 0);
-}
-
-function showAuth() {
-  $("#authView").classList.remove("hidden");
-  $("#dashboardView").classList.add("hidden");
-}
-
-function showDashboard() {
-  $("#authView").classList.add("hidden");
-  $("#dashboardView").classList.remove("hidden");
-  renderDashboard();
+function formData(form) {
+  return Object.fromEntries(new FormData(form).entries());
 }
 
 function setAuthTab(mode) {
@@ -111,41 +61,86 @@ function setAuthTab(mode) {
   $("#registerForm").classList.toggle("active", !isLogin);
 }
 
-function renderDashboard() {
-  const user = state.user || demoData;
-  const subscriptionTotal = sum(user.subscriptions, "amount");
-  const assetTotal = sum(user.assets, "value");
-  const totalBalance = user.cash + assetTotal;
-  const saved = user.income - user.spending - subscriptionTotal;
-  const savingsRate = Math.max(0, Math.round((saved / user.income) * 100));
-
-  $("#userEmail").textContent = user.email;
-  $("#welcomeTitle").textContent = `Hola, ${user.name || "bienvenido"}, vamos a ordenar tu dinero`;
-  $("#totalBalance").textContent = formatMoney(totalBalance);
-  $("#monthlySummary").textContent = `${formatMoney(saved)} disponibles este mes después de gastos y suscripciones.`;
-  $("#incomeMetric").textContent = formatMoney(user.income);
-  $("#spendingMetric").textContent = formatMoney(user.spending);
-  $("#subscriptionMetric").textContent = formatMoney(subscriptionTotal);
-  $("#subscriptionCount").textContent = `${user.subscriptions.length} activas`;
-  $("#assetMetric").textContent = formatMoney(assetTotal);
-  $("#savingsRate").textContent = `${savingsRate}%`;
-  $(".balance-ring").style.setProperty("--rate", `${savingsRate}%`);
-
-  renderCashflow();
-  renderCategories(user.categories);
-  renderTransactions(user.transactions);
-  renderBudgets(user.budgets);
-  renderSubscriptions(user.subscriptions);
-  renderAssets(user.assets);
-  seedChats();
+function showLanding() {
+  $("#landingView").classList.remove("hidden");
+  $("#authView").classList.add("hidden");
+  $("#dashboardView").classList.add("hidden");
+  window.requestAnimationFrame(initLandingScene);
 }
 
-function renderCashflow() {
-  const user = state.user || demoData;
-  const data = state.chartMode === "three" ? user.cashflow.slice(-3) : user.cashflow;
-  const max = Math.max(...data.flatMap((item) => [item.income, item.expense]));
+function showAuth() {
+  $("#landingView").classList.add("hidden");
+  $("#authView").classList.remove("hidden");
+  $("#dashboardView").classList.add("hidden");
+}
 
-  $("#cashflowChart").style.gridTemplateColumns = `repeat(${data.length}, 1fr)`;
+function showDashboard() {
+  $("#landingView").classList.add("hidden");
+  $("#authView").classList.add("hidden");
+  $("#dashboardView").classList.remove("hidden");
+  renderDashboard();
+  window.requestAnimationFrame(initWealthScene);
+}
+
+function setSection(section) {
+  state.activeSection = section;
+  $$(".side-nav a").forEach((item) => item.classList.toggle("active", item.dataset.section === section));
+  $$(".content-section").forEach((item) => item.classList.toggle("active", item.id === section));
+  $(".sidebar").classList.remove("open");
+}
+
+function requireProfileFlow() {
+  const completed = Boolean(state.data?.user?.profile_completed);
+  $("#setupBanner").classList.toggle("hidden", completed);
+  if (!completed) {
+    setSection("profile");
+  }
+}
+
+function renderDashboard() {
+  if (!state.data) return;
+  const { user, summary, transactions, subscriptions, assets, budgets } = state.data;
+  const profile = user.profile || {};
+
+  $("#userEmail").textContent = user.email;
+  $("#welcomeTitle").textContent = `Hola, ${user.name}, vamos a ordenar tu dinero`;
+  $("#totalBalance").textContent = money(summary.total_balance);
+  $("#monthlySummary").textContent = `${money(summary.available)} disponibles despues de gastos, pagos e ingresos extra.`;
+  $("#incomeMetric").textContent = money(summary.income);
+  $("#spendingMetric").textContent = money(summary.spending);
+  $("#subscriptionMetric").textContent = money(summary.subscription_total);
+  $("#subscriptionCount").textContent = `${subscriptions.length} registradas`;
+  $("#assetMetric").textContent = money(summary.asset_total);
+  $("#savingsRate").textContent = `${summary.savings_rate}%`;
+  $(".balance-ring").style.setProperty("--rate", `${summary.savings_rate}%`);
+
+  fillProfileForm(profile);
+  renderCashflow(summary.cashflow || []);
+  renderCategories(summary.categories || {});
+  renderTransactions(transactions || []);
+  renderBudgets(budgets || []);
+  renderSubscriptions(subscriptions || []);
+  renderAssets(assets || []);
+  renderInsights(summary, profile);
+  renderAssetRadar(assets || []);
+  seedChats();
+  requireProfileFlow();
+}
+
+function fillProfileForm(profile) {
+  const form = $("#profileForm");
+  if (!form || form.dataset.filled === "true") return;
+  Object.entries(profile || {}).forEach(([key, value]) => {
+    const field = form.elements[key];
+    if (field) field.value = value ?? "";
+  });
+  form.dataset.filled = "true";
+}
+
+function renderCashflow(cashflow) {
+  const data = state.chartMode === "three" ? cashflow.slice(-3) : cashflow;
+  const max = Math.max(1, ...data.flatMap((item) => [item.income, item.expense]));
+  $("#cashflowChart").style.gridTemplateColumns = `repeat(${Math.max(data.length, 1)}, 1fr)`;
   $("#cashflowChart").innerHTML = data.map((item) => {
     const incomeHeight = Math.round((item.income / max) * 210);
     const expenseHeight = Math.round((item.expense / max) * 210);
@@ -160,87 +155,153 @@ function renderCashflow() {
 }
 
 function renderCategories(categories) {
+  const entries = Object.entries(categories).filter(([, value]) => Number(value) > 0);
+  const palette = ["#1f8a5b", "#ec715d", "#d6a441", "#7562d6", "#1f8a83", "#577c8d"];
+  const total = entries.reduce((sum, [, value]) => sum + Number(value), 0);
+
+  if (!entries.length) {
+    $("#categoryDonut").style.background = "conic-gradient(#dce3d4 0 100%)";
+    $("#categoryLegend").innerHTML = `<li><span>Sin gastos registrados</span><strong>0%</strong></li>`;
+    return;
+  }
+
   let cursor = 0;
-  const stops = categories.map((item) => {
+  const stops = entries.map(([name, value], index) => {
+    const percent = (Number(value) / total) * 100;
     const start = cursor;
-    cursor += item.value;
-    return `${item.color} ${start}% ${cursor}%`;
+    cursor += percent;
+    return `${palette[index % palette.length]} ${start}% ${cursor}%`;
   }).join(", ");
 
   $("#categoryDonut").style.background = `conic-gradient(${stops})`;
-  $("#categoryLegend").innerHTML = categories.map((item) => `
-    <li>
-      <span><i class="legend-key" style="background:${item.color}"></i>${item.name}</span>
-      <strong>${item.value}%</strong>
-    </li>
-  `).join("");
+  $("#categoryLegend").innerHTML = entries.map(([name, value], index) => {
+    const percent = Math.round((Number(value) / total) * 100);
+    return `
+      <li>
+        <span><i class="legend-key" style="background:${palette[index % palette.length]}"></i>${name}</span>
+        <strong>${percent}%</strong>
+      </li>
+    `;
+  }).join("");
 }
 
 function renderTransactions(transactions) {
-  $("#transactionList").innerHTML = transactions.map((item) => {
-    const positive = item.amount > 0;
+  if (!transactions.length) {
+    $("#transactionList").innerHTML = `<div class="transaction-item"><span>No hay movimientos todavia.</span></div>`;
+    return;
+  }
+  $("#transactionList").innerHTML = transactions.slice(0, 8).map((item) => {
+    const positive = item.kind === "income";
     return `
       <div class="transaction-item">
         <div>
-          <strong>${item.name}</strong>
-          <span>${item.category}</span>
+          <strong>${item.title}</strong>
+          <span>${item.category} · ${item.date}</span>
         </div>
-        <strong class="amount ${positive ? "positive" : "negative"}">${positive ? "+" : ""}${formatMoney(item.amount)}</strong>
+        <strong class="amount ${positive ? "positive" : "negative"}">${positive ? "+" : "-"}${money(item.amount)}</strong>
+        <button class="row-action" type="button" data-delete="transactions" data-id="${item.id}">Eliminar</button>
       </div>
     `;
   }).join("");
 }
 
 function renderBudgets(budgets) {
+  if (!budgets.length) {
+    $("#budgetList").innerHTML = `<div class="budget-row"><strong>Sin presupuesto</strong><span>Agrega una categoria para empezar.</span><span>${money(0)}</span></div>`;
+    return;
+  }
   $("#budgetList").innerHTML = budgets.map((item) => {
-    const progress = Math.min(100, Math.round((item.spent / item.limit) * 100));
+    const progress = Math.round((Number(item.spent) / Math.max(Number(item.planned), 1)) * 100);
+    const visible = Math.min(100, progress);
     const statusClass = progress > 100 ? "danger" : progress > 82 ? "warning" : "";
     return `
       <div class="budget-row">
-        <strong>${item.name}</strong>
+        <strong>${item.category}</strong>
         <div class="progress-track ${statusClass}">
-          <span style="width:${progress}%"></span>
+          <span style="width:${visible}%"></span>
         </div>
-        <span>${formatMoney(item.spent)} / ${formatMoney(item.limit)}</span>
+        <span>${money(item.spent)} / ${money(item.planned)}</span>
+        <button class="row-action" type="button" data-delete="budgets" data-id="${item.id}">Eliminar</button>
       </div>
     `;
   }).join("");
 }
 
 function renderSubscriptions(subscriptions) {
+  if (!subscriptions.length) {
+    $("#subscriptionBoard").innerHTML = `<article class="subscription-card"><strong>Sin suscripciones</strong><span>Agrega pagos recurrentes para no perderlos de vista.</span></article>`;
+    return;
+  }
   $("#subscriptionBoard").innerHTML = subscriptions.map((item) => `
     <article class="subscription-card">
       <div class="subscription-top">
-        <span class="service-icon">${item.icon}</span>
-        <strong>${formatMoney(item.amount)}</strong>
+        <span class="service-icon">${item.name.slice(0, 1).toUpperCase()}</span>
+        <strong>${money(item.amount)}</strong>
       </div>
       <div>
         <strong>${item.name}</strong>
-        <span>Próximo pago: ${item.due}</span>
+        <span>Pago: dia ${item.billing_day}</span>
         <span>Estado: ${item.status}</span>
       </div>
-      <button type="button" data-subscription="${item.name}">Analizar gasto</button>
+      <div class="card-actions">
+        <button type="button" data-subscription="${item.name}">Analizar gasto</button>
+        <button class="row-action" type="button" data-delete="subscriptions" data-id="${item.id}">Eliminar</button>
+      </div>
     </article>
   `).join("");
 }
 
 function renderAssets(assets) {
+  if (!assets.length) {
+    $("#assetTable").innerHTML = `<div class="asset-row"><strong>Sin activos</strong><span>Registra efectivo, inversiones o propiedades.</span><span>${money(0)}</span></div>`;
+    return;
+  }
   $("#assetTable").innerHTML = assets.map((item) => `
     <div class="asset-row">
       <div>
         <strong>${item.name}</strong>
-        <span>${item.type}</span>
+        <span>${item.asset_type}</span>
       </div>
-      <strong>${formatMoney(item.value)}</strong>
-      <span class="amount ${item.change >= 0 ? "positive" : "negative"}">${item.change >= 0 ? "+" : ""}${item.change}%</span>
+      <strong>${money(item.value)}</strong>
+      <span class="amount ${item.change_percent >= 0 ? "positive" : "negative"}">${item.change_percent >= 0 ? "+" : ""}${item.change_percent}%</span>
+      <button class="row-action" type="button" data-delete="assets" data-id="${item.id}">Eliminar</button>
     </div>
   `).join("");
 }
 
+function renderAssetRadar(assets) {
+  const positions = [
+    ["47%", "16%"],
+    ["75%", "36%"],
+    ["64%", "72%"],
+    ["25%", "66%"],
+    ["22%", "31%"],
+    ["48%", "50%"]
+  ];
+  $("#assetRadar").innerHTML = assets.slice(0, 6).map((item, index) => {
+    const [x, y] = positions[index];
+    return `<span style="--x:${x}; --y:${y}" title="${item.name}">${item.asset_type.slice(0, 8)}</span>`;
+  }).join("");
+}
+
+function renderInsights(summary, profile) {
+  const goal = Number(profile.monthly_goal || 0);
+  const income = Math.max(Number(summary.income || 0), 1);
+  const goalProgress = goal ? Math.min(100, Math.round((Math.max(summary.available, 0) / goal) * 100)) : 0;
+  const cashProgress = Math.min(100, Math.round((Number(summary.cash || 0) / Math.max(Number(summary.spending || 1), 1)) * 33));
+  const spendingPressure = Math.min(100, Math.round((Number(summary.spending || 0) / income) * 100));
+
+  $("#goalProgress").style.width = `${goalProgress}%`;
+  $("#cashProgress").style.width = `${cashProgress}%`;
+  $("#spendingProgress").style.width = `${spendingPressure}%`;
+  $("#goalInsight").textContent = goal ? `Vas en ${goalProgress}% de tu meta mensual de ${money(goal)}.` : "Define una meta mensual para medir avance.";
+  $("#cashInsight").textContent = `Tu efectivo actual es ${money(summary.cash)} frente a gastos de ${money(summary.spending)}.`;
+  $("#spendingInsight").textContent = `Tus gastos consumen ${spendingPressure}% del ingreso registrado.`;
+}
+
 function seedChats() {
-  const initial = "Hola. Puedo ayudarte a revisar presupuestos, suscripciones, deudas, ahorro e inversión con tus datos actuales.";
   if (!$("#mainChatStream").children.length) {
-    addMessage("#mainChatStream", initial, "bot");
+    addMessage("#mainChatStream", "Hola. Ya puedo leer tu perfil, movimientos, activos y suscripciones para darte recomendaciones.", "bot");
   }
   if (!$("#floatingChatStream").children.length) {
     addMessage("#floatingChatStream", "¿Qué decisión de dinero quieres revisar hoy?", "bot");
@@ -255,94 +316,309 @@ function addMessage(streamSelector, text, role) {
   $(streamSelector).scrollTop = $(streamSelector).scrollHeight;
 }
 
-function answerFinancialQuestion(question) {
-  const q = question.toLowerCase();
-  const user = state.user || demoData;
-  const subscriptionTotal = sum(user.subscriptions, "amount");
-  const assetTotal = sum(user.assets, "value");
-  const available = user.income - user.spending - subscriptionTotal;
-
-  if (q.includes("suscrip")) {
-    const review = user.subscriptions.filter((item) => item.status !== "Activo").map((item) => item.name).join(", ");
-    return `Pagas ${formatMoney(subscriptionTotal)} al mes en suscripciones. Revisaría primero ${review || "las de menor uso"} para liberar flujo sin tocar tus metas.`;
-  }
-  if (q.includes("ahorr") || q.includes("meta")) {
-    return `Este mes te quedan cerca de ${formatMoney(available)}. Una regla cómoda sería apartar ${formatMoney(Math.max(0, available * 0.5))} para ahorro y dejar el resto como colchón flexible.`;
-  }
-  if (q.includes("inver") || q.includes("activo") || q.includes("portafolio")) {
-    return `Tu portafolio suma ${formatMoney(assetTotal)}. Está bien diversificado, pero evita aumentar cripto hasta que tu fondo de emergencia cubra al menos tres meses de gastos.`;
-  }
-  if (q.includes("deuda") || q.includes("tarjeta")) {
-    return "Prioriza deudas con mayor tasa, paga más que el mínimo y congela compras nuevas en esa tarjeta hasta bajar del 30% de uso.";
-  }
-  if (q.includes("presupuesto") || q.includes("gasto")) {
-    return "Tu señal principal está en ocio y comida. Define un límite semanal visible y mueve el dinero sobrante a ahorro el mismo día que recibes ingresos.";
-  }
-  return "Mi recomendación: separa tu dinero en tres bolsas, gastos fijos, metas y libertad. Después revisa una sola categoría por semana para no convertir tus finanzas en una tarea pesada.";
-}
-
-function handleChat(formId, inputId, streamSelector) {
-  $(formId).addEventListener("submit", (event) => {
+async function handleChat(formId, inputId, streamSelector) {
+  $(formId).addEventListener("submit", async (event) => {
     event.preventDefault();
     const input = $(inputId);
     const text = input.value.trim();
     if (!text) return;
     addMessage(streamSelector, text, "user");
     input.value = "";
-    window.setTimeout(() => {
-      addMessage(streamSelector, answerFinancialQuestion(text), "bot");
-    }, 320);
+    try {
+      const payload = await api("/api/chat", {
+        method: "POST",
+        body: JSON.stringify({ message: text })
+      });
+      addMessage(streamSelector, payload.answer, "bot");
+    } catch (error) {
+      addMessage(streamSelector, "No pude consultar el servidor. Revisa que Flask este activo.", "bot");
+    }
   });
 }
+
+async function submitAndRefresh(form, path, messageSelector) {
+  const payload = formData(form);
+  try {
+    state.data = await api(path, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    form.reset();
+    renderDashboard();
+    if (messageSelector) $(messageSelector).textContent = "Guardado correctamente.";
+  } catch (error) {
+    if (messageSelector) $(messageSelector).textContent = error.message;
+  }
+}
+
+async function deleteAndRefresh(resource, id) {
+  state.data = await api(`/api/${resource}/${id}`, { method: "DELETE" });
+  renderDashboard();
+}
+
+function initLandingScene() {
+  const canvas = $("#landingScene");
+  if (!canvas || state.landingSceneStarted || !window.THREE) return;
+  state.landingSceneStarted = true;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+  camera.position.set(0, 0.7, 8.8);
+
+  const group = new THREE.Group();
+  scene.add(group);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+
+  const key = new THREE.DirectionalLight(0xffffff, 1.4);
+  key.position.set(4, 6, 5);
+  scene.add(key);
+
+  const green = new THREE.MeshStandardMaterial({ color: 0x86d9a7, metalness: 0.22, roughness: 0.34 });
+  const deep = new THREE.MeshStandardMaterial({ color: 0x163b2b, metalness: 0.15, roughness: 0.42 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xf3c85e, metalness: 0.72, roughness: 0.22 });
+  const coral = new THREE.MeshStandardMaterial({ color: 0xec715d, metalness: 0.2, roughness: 0.38 });
+  const violet = new THREE.MeshStandardMaterial({ color: 0x7562d6, metalness: 0.18, roughness: 0.36 });
+
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.9, 0.36, 80), deep);
+  base.position.y = -1.35;
+  group.add(base);
+
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 2), green);
+  core.position.set(0, 0.15, 0);
+  group.add(core);
+
+  const ringA = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.035, 18, 140), gold);
+  ringA.rotation.x = 1.22;
+  const ringB = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.028, 18, 140), green);
+  ringB.rotation.x = 1.52;
+  ringB.rotation.y = 0.5;
+  group.add(ringA, ringB);
+
+  const materials = [gold, green, coral, violet];
+  for (let index = 0; index < 12; index += 1) {
+    const angle = (index / 12) * Math.PI * 2;
+    const radius = 2.35 + (index % 3) * 0.25;
+    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.07, 36), materials[index % materials.length]);
+    coin.position.set(Math.cos(angle) * radius, Math.sin(angle * 1.7) * 0.52, Math.sin(angle) * radius);
+    coin.rotation.x = 1.25;
+    group.add(coin);
+  }
+
+  const pointer = { x: 0, y: 0 };
+  canvas.addEventListener("pointermove", (event) => {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = ((event.clientX - rect.left) / rect.width - 0.5) * 0.55;
+    pointer.y = ((event.clientY - rect.top) / rect.height - 0.5) * 0.35;
+  });
+
+  function resize() {
+    const width = Math.max(280, canvas.clientWidth);
+    const height = Math.max(360, canvas.clientHeight);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  }
+
+  function animate(time) {
+    resize();
+    group.rotation.y = time * 0.00045 + pointer.x;
+    group.rotation.x = -0.06 + pointer.y;
+    ringA.rotation.z = time * 0.0008;
+    ringB.rotation.z = -time * 0.00055;
+    core.rotation.y = time * 0.0009;
+    renderer.render(scene, camera);
+    window.requestAnimationFrame(animate);
+  }
+
+  window.requestAnimationFrame(animate);
+}
+
+function initWealthScene() {
+  const canvas = $("#wealthScene");
+  if (!canvas || state.sceneStarted || !window.THREE) return;
+  state.sceneStarted = true;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  camera.position.set(0, 0.8, 7);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+  const key = new THREE.DirectionalLight(0xffffff, 1.2);
+  key.position.set(4, 5, 5);
+  scene.add(ambient, key);
+
+  const green = new THREE.MeshStandardMaterial({ color: 0x86d9a7, metalness: 0.28, roughness: 0.35 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xf3c85e, metalness: 0.7, roughness: 0.22 });
+  const coral = new THREE.MeshStandardMaterial({ color: 0xec715d, metalness: 0.2, roughness: 0.45 });
+  const ink = new THREE.MeshStandardMaterial({ color: 0x173427, metalness: 0.15, roughness: 0.4 });
+
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.08, 24, 100), green);
+  ring.rotation.x = 1.2;
+  group.add(ring);
+
+  const coinGeometry = new THREE.CylinderGeometry(0.46, 0.46, 0.12, 48);
+  const coinA = new THREE.Mesh(coinGeometry, gold);
+  coinA.position.set(-1.15, 0.5, 0.2);
+  coinA.rotation.x = 1.35;
+  const coinB = new THREE.Mesh(coinGeometry, green);
+  coinB.position.set(1.1, -0.12, -0.2);
+  coinB.rotation.x = 1.35;
+  group.add(coinA, coinB);
+
+  [0.45, 0.82, 1.2, 0.62].forEach((height, index) => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.28, height, 0.28), index === 2 ? coral : ink);
+    bar.position.set(-0.55 + index * 0.36, -0.8 + height / 2, 0.45);
+    group.add(bar);
+  });
+
+  const pointer = { x: 0, y: 0 };
+  canvas.addEventListener("pointermove", (event) => {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = ((event.clientX - rect.left) / rect.width - 0.5) * 0.5;
+    pointer.y = ((event.clientY - rect.top) / rect.height - 0.5) * 0.5;
+  });
+
+  function resize() {
+    const width = Math.max(220, canvas.clientWidth);
+    const height = Math.max(180, canvas.clientHeight);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  }
+
+  function animate(time) {
+    resize();
+    group.rotation.y = time * 0.0006 + pointer.x;
+    group.rotation.x = pointer.y;
+    coinA.rotation.z = time * 0.001;
+    coinB.rotation.z = -time * 0.0012;
+    renderer.render(scene, camera);
+    window.requestAnimationFrame(animate);
+  }
+
+  window.requestAnimationFrame(animate);
+}
+
+$$(".open-login").forEach((button) => {
+  button.addEventListener("click", () => {
+    setAuthTab("login");
+    showAuth();
+  });
+});
+
+$$(".open-register").forEach((button) => {
+  button.addEventListener("click", () => {
+    setAuthTab("register");
+    showAuth();
+  });
+});
 
 $("#loginTab").addEventListener("click", () => setAuthTab("login"));
 $("#registerTab").addEventListener("click", () => setAuthTab("register"));
 
-$("#demoAccess").addEventListener("click", () => {
-  const users = getUsers();
-  if (!users.some((user) => user.email === demoData.email)) {
-    users.push(demoData);
-    saveUsers(users);
+$("#demoAccess").addEventListener("click", async () => {
+  try {
+    state.data = await api("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: "demo@nexo.app", password: "demo123" })
+    });
+    showDashboard();
+  } catch (error) {
+    $("#loginMessage").textContent = error.message;
   }
-  setSession(demoData);
 });
 
-$("#loginForm").addEventListener("submit", (event) => {
+$("#loginForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const email = $("#loginEmail").value.trim().toLowerCase();
-  const password = $("#loginPassword").value;
-  const user = getUsers().find((item) => item.email.toLowerCase() === email && item.password === password);
-  if (!user) {
-    $("#loginMessage").textContent = "Correo o contraseña incorrectos. Puedes usar la cuenta demo.";
-    return;
+  try {
+    state.data = await api("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email: $("#loginEmail").value.trim().toLowerCase(),
+        password: $("#loginPassword").value
+      })
+    });
+    $("#loginMessage").textContent = "";
+    showDashboard();
+  } catch (error) {
+    $("#loginMessage").textContent = error.message;
   }
-  $("#loginMessage").textContent = "";
-  setSession(user);
 });
 
-$("#registerForm").addEventListener("submit", (event) => {
+$("#registerForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const name = $("#registerName").value.trim();
-  const email = $("#registerEmail").value.trim().toLowerCase();
-  const password = $("#registerPassword").value;
-  const users = getUsers();
-
-  if (users.some((user) => user.email.toLowerCase() === email)) {
-    $("#registerMessage").textContent = "Ese correo ya está registrado.";
-    return;
+  try {
+    state.data = await api("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        name: $("#registerName").value.trim(),
+        email: $("#registerEmail").value.trim().toLowerCase(),
+        password: $("#registerPassword").value
+      })
+    });
+    $("#registerMessage").textContent = "";
+    showDashboard();
+  } catch (error) {
+    $("#registerMessage").textContent = error.message;
   }
-
-  const newUser = { ...demoData, name, email, password };
-  users.push(newUser);
-  saveUsers(users);
-  $("#registerMessage").textContent = "";
-  setSession(newUser);
 });
 
-$("#logoutButton").addEventListener("click", () => {
-  localStorage.removeItem("nexo-session");
-  state.user = null;
-  showAuth();
+$("#profileForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  try {
+    state.data = await api("/api/profile", {
+      method: "PUT",
+      body: JSON.stringify(formData(form))
+    });
+    form.dataset.filled = "false";
+    $("#profileMessage").textContent = "Perfil guardado. El panel ya esta personalizado.";
+    renderDashboard();
+    setSection("overview");
+  } catch (error) {
+    $("#profileMessage").textContent = error.message;
+  }
+});
+
+$("#transactionForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  submitAndRefresh(event.currentTarget, "/api/transactions");
+});
+
+$("#subscriptionForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  submitAndRefresh(event.currentTarget, "/api/subscriptions");
+});
+
+$("#assetForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  submitAndRefresh(event.currentTarget, "/api/assets");
+});
+
+$("#budgetForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  submitAndRefresh(event.currentTarget, "/api/budgets");
+});
+
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-delete]");
+  if (!button) return;
+  try {
+    await deleteAndRefresh(button.dataset.delete, button.dataset.id);
+  } catch (error) {
+    $("#profileMessage").textContent = error.message;
+  }
+});
+
+$("#logoutButton").addEventListener("click", async () => {
+  await api("/api/auth/logout", { method: "POST" }).catch(() => null);
+  state.data = null;
+  showLanding();
 });
 
 $("#toggleTheme").addEventListener("click", () => {
@@ -357,26 +633,30 @@ $("#mobileMenu").addEventListener("click", () => {
 $$(".side-nav a").forEach((link) => {
   link.addEventListener("click", (event) => {
     event.preventDefault();
-    const section = link.dataset.section;
-    $$(".side-nav a").forEach((item) => item.classList.toggle("active", item === link));
-    $$(".content-section").forEach((item) => item.classList.toggle("active", item.id === section));
-    $(".sidebar").classList.remove("open");
+    setSection(link.dataset.section);
   });
 });
 
 $("#chartMode").addEventListener("change", (event) => {
   state.chartMode = event.target.value;
-  renderCashflow();
+  renderCashflow(state.data?.summary?.cashflow || []);
 });
 
-$("#subscriptionBoard").addEventListener("click", (event) => {
+$("#subscriptionBoard").addEventListener("click", async (event) => {
   const button = event.target.closest("button[data-subscription]");
   if (!button) return;
-  const name = button.dataset.subscription;
-  $$(".side-nav a").forEach((item) => item.classList.toggle("active", item.dataset.section === "advisor"));
-  $$(".content-section").forEach((item) => item.classList.toggle("active", item.id === "advisor"));
-  addMessage("#mainChatStream", `Analiza mi suscripción de ${name}`, "user");
-  addMessage("#mainChatStream", answerFinancialQuestion("suscripciones"), "bot");
+  setSection("advisor");
+  const text = `Analiza mi suscripcion de ${button.dataset.subscription}`;
+  addMessage("#mainChatStream", text, "user");
+  try {
+    const payload = await api("/api/chat", {
+      method: "POST",
+      body: JSON.stringify({ message: text })
+    });
+    addMessage("#mainChatStream", payload.answer, "bot");
+  } catch (error) {
+    addMessage("#mainChatStream", "No pude consultar el servidor.", "bot");
+  }
 });
 
 $("#floatingChatButton").addEventListener("click", () => {
@@ -390,15 +670,11 @@ $("#closeFloatingChat").addEventListener("click", () => {
 handleChat("#mainChatForm", "#mainChatInput", "#mainChatStream");
 handleChat("#floatingChatForm", "#floatingChatInput", "#floatingChatStream");
 
-const session = localStorage.getItem("nexo-session");
-if (session) {
-  const { email } = JSON.parse(session);
-  const user = getUsers().find((item) => item.email === email);
-  if (user) {
-    setSession(user);
-  } else {
-    showAuth();
+(async function boot() {
+  try {
+    state.data = await api("/api/me");
+    showDashboard();
+  } catch (error) {
+    showLanding();
   }
-} else {
-  showAuth();
-}
+})();
